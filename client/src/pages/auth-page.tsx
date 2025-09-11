@@ -76,7 +76,7 @@ export default function AuthPage() {
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <GraduationCap className="w-5 h-5 text-primary-foreground" />
               </div>
-              <CardTitle className="text-2xl">EduSystem</CardTitle>
+              <CardTitle className="text-2xl">SB SCHOOL ERP</CardTitle>
             </div>
             <CardDescription>
               Welcome to the School Management System
@@ -225,7 +225,6 @@ export default function AuthPage() {
           </CardContent>
         </Card>
       </div>
-
       {/* Right side - Hero section */}
       <div className="hidden lg:flex flex-1 bg-primary relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80"></div>
