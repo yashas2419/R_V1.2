@@ -15,6 +15,12 @@ import Courses from "@/pages/courses";
 import Attendance from "@/pages/attendance";
 import Fees from "@/pages/fees";
 import Assessments from "@/pages/assessments";
+import Schedule from "@/pages/schedule";
+import Admissions from "@/pages/admissions";
+import VirtualClasses from "@/pages/virtual-classes";
+import Transport from "@/pages/transport";
+import Analytics from "@/pages/analytics";
+import ExportData from "@/pages/export-data";
 
 function Router() {
   return (
@@ -24,9 +30,15 @@ function Router() {
       <ProtectedRoute path="/teachers" component={Teachers} allowedRoles={["admin"]} />
       <ProtectedRoute path="/guardians" component={Guardians} allowedRoles={["admin"]} />
       <ProtectedRoute path="/courses" component={Courses} allowedRoles={["admin", "teacher"]} />
+      <ProtectedRoute path="/schedule" component={Schedule} allowedRoles={["admin", "teacher", "student"]} />
       <ProtectedRoute path="/attendance" component={Attendance} allowedRoles={["admin", "teacher"]} />
-      <ProtectedRoute path="/fees" component={Fees} allowedRoles={["admin"]} />
       <ProtectedRoute path="/assessments" component={Assessments} allowedRoles={["admin", "teacher"]} />
+      <ProtectedRoute path="/admissions" component={Admissions} allowedRoles={["admin"]} />
+      <ProtectedRoute path="/fees" component={Fees} allowedRoles={["admin"]} />
+      <ProtectedRoute path="/virtual-classes" component={VirtualClasses} allowedRoles={["admin", "teacher", "student"]} />
+      <ProtectedRoute path="/transport" component={Transport} allowedRoles={["admin"]} />
+      <ProtectedRoute path="/analytics" component={Analytics} allowedRoles={["admin", "teacher"]} />
+      <ProtectedRoute path="/export" component={ExportData} allowedRoles={["admin"]} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
