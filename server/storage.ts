@@ -77,10 +77,9 @@ export class DatabaseStorage implements IStorage {
   sessionStore: any;
 
   constructor() {
-    this.sessionStore = new PostgresSessionStore({ 
-      pool, 
-      createTableIfMissing: true 
-    });
+    // Temporarily using memory store to avoid PostgreSQL session timeout issues
+    // TODO: Fix PostgreSQL session store configuration
+    this.sessionStore = new session.MemoryStore();
   }
 
   async getUser(id: string): Promise<User | undefined> {
