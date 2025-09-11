@@ -62,10 +62,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create user first
       const user = await storage.createUser({
         username: validatedData.studentId,
-        email: `${validatedData.studentId}@school.edu`,
+        email: req.body.email || `${validatedData.studentId}@school.edu`,
         password: "temporary123", // Should be changed on first login
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
+        firstName: req.body.firstName || "Student",
+        lastName: req.body.lastName || validatedData.studentId,
         role: "student",
         isActive: true,
       });

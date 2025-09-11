@@ -77,9 +77,13 @@ export class DatabaseStorage implements IStorage {
   sessionStore: any;
 
   constructor() {
-    // Temporarily using memory store to avoid PostgreSQL session timeout issues
-    // TODO: Fix PostgreSQL session store configuration
-    this.sessionStore = new session.MemoryStore();
+    // Use PostgreSQL session store with proper configuration
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true,
+      tableName: 'session',
+      schemaName: 'public'
+    });
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -115,12 +119,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getStudents(): Promise<any[]> {
-    return await db
+    const result = await db
       .select()
       .from(students)
       .innerJoin(users, eq(students.userId, users.id))
       .where(eq(students.isActive, true))
       .orderBy(desc(students.admissionDate));
+    
+    // Return with proper structure for frontend
+    return result.map(row => ({
+      ...row.students,
+      users: row.users
+    }));
   }
 
   async getStudent(id: string): Promise<any | undefined> {
@@ -150,12 +160,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTeachers(): Promise<any[]> {
-    return await db
+    const result = await db
       .select()
       .from(teachers)
       .innerJoin(users, eq(teachers.userId, users.id))
       .where(eq(teachers.isActive, true))
       .orderBy(desc(teachers.joinDate));
+    
+    // Return with proper structure for frontend
+    return result.map(row => ({
+      ...row.teachers,
+      users: row.users
+    }));
   }
 
   async getTeacher(id: string): Promise<any | undefined> {
@@ -185,11 +201,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getGuardians(): Promise<any[]> {
-    return await db
+    const result = await db
       .select()
       .from(guardians)
       .innerJoin(users, eq(guardians.userId, users.id))
       .where(eq(guardians.isActive, true));
+    
+    // Return with proper structure for frontend
+    return result.map(row => ({
+      ...row.guardians,
+      users: row.users
+    }));
   }
 
   async getGuardian(id: string): Promise<any | undefined> {
