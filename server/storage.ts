@@ -126,9 +126,9 @@ export class DatabaseStorage implements IStorage {
       .where(eq(students.isActive, true))
       .orderBy(desc(students.admissionDate));
     
-    // Return with proper structure for frontend
+    // Return with proper nested structure for frontend
     return result.map(row => ({
-      ...row.students,
+      students: row.students,
       users: row.users
     }));
   }
@@ -167,9 +167,9 @@ export class DatabaseStorage implements IStorage {
       .where(eq(teachers.isActive, true))
       .orderBy(desc(teachers.joinDate));
     
-    // Return with proper structure for frontend
+    // Return with proper nested structure for frontend
     return result.map(row => ({
-      ...row.teachers,
+      teachers: row.teachers,
       users: row.users
     }));
   }
@@ -207,9 +207,9 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(users, eq(guardians.userId, users.id))
       .where(eq(guardians.isActive, true));
     
-    // Return with proper structure for frontend
+    // Return with proper nested structure for frontend  
     return result.map(row => ({
-      ...row.guardians,
+      guardians: row.guardians,
       users: row.users
     }));
   }
