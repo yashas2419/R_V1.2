@@ -129,6 +129,23 @@ export function setupAuth(app: Express) {
       }
       req.login(user, (err) => {
         if (err) return next(err);
+        
+        // Determine redirect URL based on user role
+        let redirectUrl = "/";
+        switch (user.role) {
+          case "admin":
+            redirectUrl = "/admin";
+            break;
+          case "teacher":
+            redirectUrl = "/teacher";
+            break;
+          case "student":
+            redirectUrl = "/student";
+            break;
+          default:
+            redirectUrl = "/";
+        }
+        
         res.status(200).json({
           id: user.id,
           email: user.email,
@@ -137,6 +154,7 @@ export function setupAuth(app: Express) {
           lastName: user.lastName,
           role: user.role,
           isActive: user.isActive,
+          redirectUrl: redirectUrl,
         });
       });
     })(req, res, next);

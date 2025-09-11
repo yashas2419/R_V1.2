@@ -7,6 +7,7 @@ import {
 import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 type AuthContextType = {
   user: SelectUser | null;
@@ -35,6 +36,8 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  
   const {
     data: user,
     error,
@@ -49,12 +52,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiRequest("POST", "/api/login", credentials);
       return await res.json();
     },
-    onSuccess: (user: SelectUser) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (response: SelectUser & { redirectUrl?: string }) => {
+      queryClient.setQueryData(["/api/user"], response);
       toast({
         title: "Welcome back!",
-        description: `Logged in successfully as ${user.firstName} ${user.lastName}`,
+        description: `Logged in successfully as ${response.firstName} ${response.lastName}`,
       });
+      
+      // Redirect based on role
+      if (response.redirectUrl) {
+        setLocation(response.redirectUrl);
+      }
     },
     onError: (error: Error) => {
       toast({

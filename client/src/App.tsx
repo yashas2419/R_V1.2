@@ -8,6 +8,9 @@ import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
+import AdminDashboard from "@/pages/admin-dashboard";
+import TeacherDashboard from "@/pages/teacher-dashboard";
+import StudentDashboard from "@/pages/student-dashboard";
 import Students from "@/pages/students";
 import Teachers from "@/pages/teachers";
 import Guardians from "@/pages/guardians";
@@ -26,6 +29,9 @@ function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={Dashboard} />
+      <ProtectedRoute path="/admin" component={AdminDashboard} allowedRoles={["admin"]} />
+      <ProtectedRoute path="/teacher" component={TeacherDashboard} allowedRoles={["teacher"]} />
+      <ProtectedRoute path="/student" component={StudentDashboard} allowedRoles={["student"]} />
       <ProtectedRoute path="/students" component={Students} allowedRoles={["admin", "teacher"]} />
       <ProtectedRoute path="/teachers" component={Teachers} allowedRoles={["admin"]} />
       <ProtectedRoute path="/guardians" component={Guardians} allowedRoles={["admin"]} />
