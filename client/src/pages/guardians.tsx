@@ -160,7 +160,7 @@ export default function Guardians() {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex min-h-screen">
       {/* Mobile sidebar overlay */}
       {isMobileSidebarOpen && (
         <div 
@@ -178,7 +178,7 @@ export default function Guardians() {
       </div>
 
       {/* Main content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col">
         <Header 
           title="Guardians" 
           subtitle="Manage student guardians and parents"

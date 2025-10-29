@@ -1,7 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL, ensure the database is provisioned");
+// Use ALT_DATABASE_URL if DATABASE_URL is not set
+const databaseUrl = process.env.DATABASE_URL || process.env.ALT_DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL or ALT_DATABASE_URL must be set, ensure the database is provisioned");
 }
 
 export default defineConfig({
@@ -9,6 +12,6 @@ export default defineConfig({
   schema: "./shared/schema.ts",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL,
+    url: databaseUrl,
   },
 });

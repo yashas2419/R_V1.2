@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
-import { Sidebar } from "@/components/layout/sidebar";
+import Layout from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,6 @@ import { useState } from "react";
 
 export default function ExportData() {
   const { user } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState("csv");
   const [selectedDateRange, setSelectedDateRange] = useState("current_month");
   const [selectedDataTypes, setSelectedDataTypes] = useState<string[]>([]);
@@ -108,16 +107,12 @@ export default function ExportData() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
-      <Sidebar isCollapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Export Data</h1>
-              <p className="text-sm text-muted-foreground">Download and backup school data</p>
-            </div>
+    <Layout title="Export Data" subtitle="Download and backup school data">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Export Data</h1>
+          <p className="text-sm text-muted-foreground">Download and backup school data</p>
+        </div>
             <Badge variant="secondary" className="px-3 py-1">
               Admin Access Required
             </Badge>
@@ -304,8 +299,6 @@ export default function ExportData() {
               </Card>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+    </Layout>
   );
 }

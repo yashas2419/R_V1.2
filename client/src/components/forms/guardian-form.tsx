@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
 
 const guardianFormSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -14,6 +16,8 @@ const guardianFormSchema = z.object({
   relationship: z.string().min(1, "Relationship is required"),
   occupation: z.string().optional(),
   workAddress: z.string().optional(),
+  // Optional single student link for now
+  studentId: z.string().optional(),
 });
 
 type GuardianFormData = z.infer<typeof guardianFormSchema>;
@@ -35,7 +39,22 @@ export function GuardianForm({ onSubmit, isLoading = false, initialData }: Guard
       relationship: "",
       occupation: "",
       workAddress: "",
+
       ...initialData,
+    },
+  });
+
+  // Load students for linking
+  const {
+    data: students = [],
+    isLoading: isLoadingStudents,
+    error: studentsError,
+  } = useQuery<any[]>({
+    queryKey: ["/api/students"],
+    queryFn: async () => {
+      const response = await fetch("/api/students");
+      if (!response.ok) throw new Error("Failed to fetch students");
+      return response.json();
     },
   });
 
@@ -120,6 +139,8 @@ export function GuardianForm({ onSubmit, isLoading = false, initialData }: Guard
           />
         </div>
 
+        
+
         <FormField
           control={form.control}
           name="relationship"
@@ -169,6 +190,32 @@ export function GuardianForm({ onSubmit, isLoading = false, initialData }: Guard
                   {...field} 
                 />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Optional link to a student */}
+        <FormField
+          control={form.control}
+          name="studentId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Link to Student (Optional)</FormLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a student to link" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {students.map((s: any) => (
+                    <SelectItem key={s.students.id} value={s.students.id}>
+                      {s.users.firstName} {s.users.lastName} — {s.students.studentId}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}

@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
-import { Sidebar } from "@/components/layout/sidebar";
+import Layout from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,6 @@ import { useState } from "react";
 
 export default function Admissions() {
   const { user } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const admissionApplications = [
     {
@@ -68,21 +67,17 @@ export default function Admissions() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
-      <Sidebar isCollapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Admissions</h1>
-              <p className="text-sm text-muted-foreground">Manage student admission applications</p>
-            </div>
-            <Button data-testid="button-new-application">
-              <UserPlus className="w-4 h-4 mr-2" />
-              New Application
-            </Button>
-          </div>
+    <Layout title="Admissions" subtitle="Manage student admission applications">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Admissions</h1>
+          <p className="text-sm text-muted-foreground">Manage student admission applications</p>
+        </div>
+        <Button data-testid="button-new-application">
+          <UserPlus className="w-4 h-4 mr-2" />
+          New Application
+        </Button>
+      </div>
 
           {/* Statistics Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
@@ -214,8 +209,6 @@ export default function Admissions() {
               </Table>
             </CardContent>
           </Card>
-        </main>
-      </div>
-    </div>
+    </Layout>
   );
 }

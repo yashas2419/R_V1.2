@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
-import { Sidebar } from "@/components/layout/sidebar";
+import Layout from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,6 @@ import { useState } from "react";
 
 export default function VirtualClasses() {
   const { user } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const virtualClasses = [
     {
@@ -68,16 +67,12 @@ export default function VirtualClasses() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
-      <Sidebar isCollapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Virtual Classes</h1>
-              <p className="text-sm text-muted-foreground">Manage online classes and video conferences</p>
-            </div>
+    <Layout title="Virtual Classes" subtitle="Manage online classes and video conferences">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Virtual Classes</h1>
+          <p className="text-sm text-muted-foreground">Manage online classes and video conferences</p>
+        </div>
             {(user?.role === 'admin' || user?.role === 'teacher') && (
               <Button data-testid="button-create-class">
                 <Plus className="w-4 h-4 mr-2" />
@@ -214,8 +209,6 @@ export default function VirtualClasses() {
               </div>
             </CardContent>
           </Card>
-        </main>
-      </div>
-    </div>
+    </Layout>
   );
 }

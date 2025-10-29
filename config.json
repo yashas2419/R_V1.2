@@ -1,0 +1,16 @@
+{
+  "web": {
+    "port": 9090,
+    "host": "localhost"
+  },
+  "providers": {
+    "email": {
+      "domain": "schoolerp.sbdmart.com",
+      "from": "anusha1232025@gmail.com"
+    }
+  },
+  "queue": {
+    "type": "memory"
+  },
+  "logLevel": "info"
+}

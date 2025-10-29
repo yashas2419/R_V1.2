@@ -1,21 +1,25 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// Get Supabase URL and Anon Key from environment
+// Get Supabase URL and Anon Key from environment (optional for local development)
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY');
+// Only create Supabase client if environment variables are provided
+let supabase: SupabaseClient | null = null;
+if (supabaseUrl && supabaseAnonKey) {
+  supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true
+    }
+  });
+} else {
+  console.log('Supabase not configured - using local API only');
 }
 
-// Create Supabase client
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true
-  }
-});
+// Export Supabase client (may be null if not configured)
+export { supabase };
 
 // Database types for authentication
 export interface Profile {
@@ -40,6 +44,7 @@ export interface AuthUser {
 export const authHelpers = {
   // Sign in with email and password
   signIn: async (email: string, password: string) => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -49,6 +54,7 @@ export const authHelpers = {
 
   // Sign up new user (admin only)
   signUp: async (email: string, password: string, role: string, firstName: string, lastName: string) => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -65,12 +71,14 @@ export const authHelpers = {
 
   // Sign out
   signOut: async () => {
+    if (!supabase) return { error: new Error('Supabase not configured - using local authentication') };
     const { error } = await supabase.auth.signOut();
     return { error };
   },
 
   // Reset password
   resetPassword: async (email: string) => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth?tab=reset-password`,
     });
@@ -79,6 +87,7 @@ export const authHelpers = {
 
   // Update password
   updatePassword: async (password: string) => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase.auth.updateUser({
       password,
     });
@@ -87,12 +96,14 @@ export const authHelpers = {
 
   // Get current session
   getSession: async () => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase.auth.getSession();
     return { data, error };
   },
 
   // Get user profile from database
   getUserProfile: async (userId: string): Promise<{ data: AuthUser | null; error: any }> => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -121,6 +132,7 @@ export const authHelpers = {
 
   // Create or update user profile
   upsertProfile: async (userId: string, profile: Partial<Profile>) => {
+    if (!supabase) return { data: null, error: new Error('Supabase not configured - using local authentication') };
     const { data, error } = await supabase
       .from('profiles')
       .upsert({

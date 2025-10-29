@@ -63,7 +63,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Poppins", "sans-serif"],
+        sans: ["var(--font-sans)", "Roboto", "sans-serif"],
         serif: ["var(--font-serif)", "Poppins", "serif"],
         mono: ["var(--font-mono)", "Menlo", "monospace"],
       },

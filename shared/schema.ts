@@ -5,12 +5,35 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Enums
-export const roleEnum = pgEnum("role", ["admin", "teacher", "student", "guardian"]);
+export const roleEnum = pgEnum("role", ["admin", "teacher", "student", "guardian", "staff"]);
 export const genderEnum = pgEnum("gender", ["male", "female", "other"]);
 export const feeStatusEnum = pgEnum("fee_status", ["paid", "pending", "overdue", "partial"]);
-export const gradeEnum = pgEnum("grade", ["9", "10", "11", "12"]);
+export const gradeEnum = pgEnum("grade", ["pre-KG", "LKG", "UKG", "mont1", "mont2", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
 export const sectionEnum = pgEnum("section", ["A", "B", "C", "D"]);
 export const attendanceStatusEnum = pgEnum("attendance_status", ["present", "absent", "late", "excused"]);
+export const categoryEnum = pgEnum("category", ["Nursery", "Montessori", "Primary", "Higher Primary", "High School", "PUC"]);
+export const staffCategoryEnum = pgEnum("staff_category", ["Admin Staff", "Other Faculty", "Physical Education Teachers", "Coaches", "Office Staff", "IT Library", "Helpers", "Janitors"]);
+export const dayEnum = pgEnum("day", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
+export const timeSlotEnum = pgEnum("time_slot", [
+  "9:00-9:55",
+  "9:55-10:50",
+  "10:50-11:10(Break)",
+  "11:10-12:05",
+  "12:05-1:00",
+  "1:00-1:40(Lunch)",
+  "1:40-2:30",
+  "2:30-3:20",
+  "3:20-4:10",
+  // Also keep the original format for backward compatibility
+  "08:00-09:00",
+  "09:00-10:00",
+  "10:00-11:00",
+  "11:00-12:00",
+  "12:00-13:00",
+  "13:00-14:00",
+  "14:00-15:00",
+  "15:00-16:00"
+]);
 
 // Users table
 export const users = pgTable("users", {
@@ -32,9 +55,39 @@ export const students = pgTable("students", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: uuid("user_id").references(() => users.id).notNull(),
   studentId: varchar("student_id", { length: 20 }).notNull().unique(),
-  grade: gradeEnum("grade").notNull(),
-  section: sectionEnum("section").notNull(),
-  rollNumber: integer("roll_number").notNull(),
+
+  // Personal Information
+  nationality: varchar("nationality", { length: 100 }),
+  placeOfBirth: varchar("place_of_birth", { length: 100 }),
+  motherTongue: varchar("mother_tongue", { length: 50 }),
+  religion: varchar("religion", { length: 50 }),
+  caste: varchar("caste", { length: 50 }),
+  aadharNumber: varchar("aadhar_number", { length: 20 }),
+
+  // Academic Information
+  category: categoryEnum("category"),
+  grade: gradeEnum("grade"),
+  section: sectionEnum("section"),
+  previousSchoolName: varchar("previous_school_name", { length: 255 }),
+  previousSchoolAddress: text("previous_school_address"),
+  reasonForTransfer: text("reason_for_transfer"),
+
+  // Parent/Guardian Information
+  fatherName: varchar("father_name", { length: 100 }),
+  fatherOccupation: varchar("father_occupation", { length: 100 }),
+  fatherPhone: varchar("father_phone", { length: 20 }),
+  fatherEmail: varchar("father_email", { length: 255 }),
+  motherName: varchar("mother_name", { length: 100 }),
+  motherOccupation: varchar("mother_occupation", { length: 100 }),
+  motherPhone: varchar("mother_phone", { length: 20 }),
+  motherEmail: varchar("mother_email", { length: 255 }),
+  guardianName: varchar("guardian_name", { length: 100 }),
+  guardianPhone: varchar("guardian_phone", { length: 20 }),
+  guardianEmail: varchar("guardian_email", { length: 255 }),
+  guardianRelationship: varchar("guardian_relationship", { length: 50 }),
+
+  // Legacy fields (keeping for compatibility)
+  rollNumber: integer("roll_number"),
   dateOfBirth: timestamp("date_of_birth"),
   gender: genderEnum("gender"),
   address: text("address"),
@@ -51,10 +104,44 @@ export const teachers = pgTable("teachers", {
   teacherId: varchar("teacher_id", { length: 20 }).notNull().unique(),
   qualification: text("qualification"),
   experience: integer("experience"), // years
-  specialization: text("specialization"),
+  category: text("category"),
+  classTeacherOf: varchar("class_teacher_of", { length: 20 }),
+  subjectTeacherOf: text("subject_teacher_of"),
   salary: decimal("salary", { precision: 10, scale: 2 }),
   joinDate: timestamp("join_date").default(sql`now()`),
   isActive: boolean("is_active").default(true),
+});
+
+// Non-Teaching Staff table
+export const nonTeachingStaff = pgTable("non_teaching_staff", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  staffId: varchar("staff_id", { length: 20 }).notNull().unique(),
+  
+  // Personal Information
+  // firstName, lastName, email, phone are in users table
+  aadharNumber: varchar("aadhar_number", { length: 20 }),
+  dateOfBirth: timestamp("date_of_birth"),
+  gender: genderEnum("gender"),
+  bloodGroup: varchar("blood_group", { length: 5 }),
+  category: staffCategoryEnum("category").notNull(),
+  address: text("address"),
+  
+  // Professional Information
+  qualification: text("qualification"),
+  experience: integer("experience"), // years
+  previouslyWorkingInformation: text("previously_working_information"),
+  
+  // Emergency Contact
+  emergencyContactName: varchar("emergency_contact_name", { length: 100 }),
+  emergencyContactRelationship: varchar("emergency_contact_relationship", { length: 50 }),
+  emergencyContactNumber: varchar("emergency_contact_number", { length: 20 }),
+  
+  // System fields
+  joinDate: timestamp("join_date").default(sql`now()`),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
 });
 
 // Guardians table
@@ -79,11 +166,10 @@ export const studentGuardians = pgTable("student_guardians", {
 export const courses = pgTable("courses", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name", { length: 255 }).notNull(),
-  code: varchar("code", { length: 20 }).notNull().unique(),
   description: text("description"),
-  credits: integer("credits").default(1),
   grade: gradeEnum("grade").notNull(),
   isActive: boolean("is_active").default(true),
+  category: text("category"),
 });
 
 // Course assignments to teachers
@@ -158,6 +244,34 @@ export const assessmentResults = pgTable("assessment_results", {
   submittedAt: timestamp("submitted_at"),
 });
 
+// Timetable table
+export const timetables = pgTable("timetables", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  category: categoryEnum("category").notNull(),
+  grade: gradeEnum("grade").notNull(),
+  section: sectionEnum("section").notNull(),
+  day: dayEnum("day").notNull(),
+  timeSlot: varchar("time_slot", { length: 50 }).notNull(),
+  subject: varchar("subject", { length: 255 }).notNull(),
+  teacherId: uuid("teacher_id").references(() => teachers.id),
+  room: varchar("room", { length: 50 }),
+  academicYear: varchar("academic_year", { length: 10 }).notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
+// School settings table for storing default configurations
+export const schoolSettings = pgTable("school_settings", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  settingKey: varchar("setting_key", { length: 100 }).notNull().unique(),
+  settingValue: text("setting_value").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   student: one(students, {
@@ -192,6 +306,14 @@ export const teachersRelations = relations(teachers, ({ one, many }) => ({
   }),
   courseTeachers: many(courseTeachers),
   assessments: many(assessments),
+  timetables: many(timetables),
+}));
+
+export const nonTeachingStaffRelations = relations(nonTeachingStaff, ({ one }) => ({
+  user: one(users, {
+    fields: [nonTeachingStaff.userId],
+    references: [users.id],
+  }),
 }));
 
 export const guardiansRelations = relations(guardians, ({ one, many }) => ({
@@ -219,6 +341,14 @@ export const studentGuardiansRelations = relations(studentGuardians, ({ one }) =
   }),
 }));
 
+// Timetable relations
+export const timetablesRelations = relations(timetables, ({ one }) => ({
+  teacher: one(teachers, {
+    fields: [timetables.teacherId],
+    references: [teachers.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -234,6 +364,13 @@ export const insertStudentSchema = createInsertSchema(students).omit({
 export const insertTeacherSchema = createInsertSchema(teachers).omit({
   id: true,
   userId: true,
+});
+
+export const insertNonTeachingStaffSchema = createInsertSchema(nonTeachingStaff).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export const insertGuardianSchema = createInsertSchema(guardians).omit({
@@ -262,13 +399,35 @@ export const insertAssessmentResultSchema = createInsertSchema(assessmentResults
   id: true,
 });
 
+export const insertFeeStructureSchema = createInsertSchema(feeStructures).omit({
+  id: true,
+});
+
+// Timetable insert schema
+export const insertTimetableSchema = createInsertSchema(timetables).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  teacherId: true, // Make teacherId optional
+});
+
+// School settings insert schema
+export const insertSchoolSettingSchema = createInsertSchema(schoolSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
+export type UserWithoutPassword = Omit<User, 'password'>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Student = typeof students.$inferSelect;
 export type InsertStudent = z.infer<typeof insertStudentSchema>;
 export type Teacher = typeof teachers.$inferSelect;
 export type InsertTeacher = z.infer<typeof insertTeacherSchema>;
+export type NonTeachingStaff = typeof nonTeachingStaff.$inferSelect;
+export type InsertNonTeachingStaff = z.infer<typeof insertNonTeachingStaffSchema>;
 export type Guardian = typeof guardians.$inferSelect;
 export type InsertGuardian = z.infer<typeof insertGuardianSchema>;
 export type Course = typeof courses.$inferSelect;
@@ -281,3 +440,65 @@ export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type AssessmentResult = typeof assessmentResults.$inferSelect;
 export type InsertAssessmentResult = z.infer<typeof insertAssessmentResultSchema>;
+export type FeeStructure = typeof feeStructures.$inferSelect;
+// Password reset tokens table
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Insert schema for password reset tokens
+export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTokens).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
+
+// OTP verification table
+export const otpVerification = pgTable("otp_verification", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  otp: varchar("otp", { length: 6 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+export type OtpVerification = typeof otpVerification.$inferSelect;
+export type InsertOtpVerification = z.infer<typeof insertOtpVerificationSchema>;
+
+// Insert schema for OTP verification
+export const insertOtpVerificationSchema = createInsertSchema(otpVerification).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Timetable = typeof timetables.$inferSelect;
+export type InsertTimetable = z.infer<typeof insertTimetableSchema>;
+export type SchoolSetting = typeof schoolSettings.$inferSelect;
+export type InsertSchoolSetting = z.infer<typeof insertSchoolSettingSchema>;
+
+// Refresh tokens table for JWT authentication
+export const refreshTokens = pgTable("refresh_tokens", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  tokenId: text("token_id").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Insert schema for refresh tokens
+export const insertRefreshTokenSchema = createInsertSchema(refreshTokens).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type RefreshToken = typeof refreshTokens.$inferSelect;
+export type InsertRefreshToken = z.infer<typeof insertRefreshTokenSchema>;

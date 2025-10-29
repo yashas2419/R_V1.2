@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraduationCap, Users, BookOpen, TrendingUp } from "lucide-react";
-import { Redirect } from "wouter";
+import { GraduationCap, Users, BookOpen, TrendingUp, Eye, EyeOff } from "lucide-react";
+import { Link, Redirect } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 const loginSchema = z.object({
@@ -21,6 +21,9 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function AuthPage() {
   const { user, loginMutation } = useAuth();
   const { toast } = useToast();
+  const [showPassword, setShowPassword] = useState(false);
+
+  console.log('AuthPage rendered, user:', user);
 
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -33,10 +36,14 @@ export default function AuthPage() {
 
   // Redirect if already logged in
   if (user) {
+    console.log('AuthPage: User detected, redirecting to /');
     return <Redirect to="/" />;
   }
 
+  console.log('AuthPage: No user detected, showing login form');
+
   const onLogin = (data: LoginForm) => {
+    console.log('Attempting login with:', data.email);
     loginMutation.mutate(data);
   };
 
@@ -81,13 +88,30 @@ export default function AuthPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="login-password">Password</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  placeholder="Enter your password"
-                  data-testid="input-password"
-                  {...loginForm.register("password")}
-                />
+                <div className="relative">
+                  <Input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    data-testid="input-password"
+                    {...loginForm.register("password")}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
                 {loginForm.formState.errors.password && (
                   <p className="text-sm text-destructive">{loginForm.formState.errors.password.message}</p>
                 )}
@@ -103,22 +127,34 @@ export default function AuthPage() {
             </form>
 
             <div className="text-center mt-4">
-              <Button
-                variant="link"
-                onClick={onForgotPassword}
-                data-testid="link-forgot-password"
-              >
-                Forgot your password?
-              </Button>
+              <Link href="/forgot-password">
+                <Button
+                  variant="link"
+                  className="text-sm"
+                  data-testid="link-forgot-password"
+                >
+                  Forgot your password?
+                </Button>
+              </Link>
+            </div>
+
+            <div className="text-center mt-2">
+              <Link href="/reset-password-otp">
+                <Button
+                  variant="link"
+                  className="text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Reset with OTP
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Right side - Hero section */}
-      <div className="hidden lg:flex flex-1 bg-primary relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80"></div>
-        <div className="relative z-10 flex flex-col justify-center p-12 text-primary-foreground">
+      <div className="hidden lg:flex flex-1 bg-white relative overflow-hidden">
+        <div className="relative z-10 flex flex-col justify-center p-12 text-black">
           <h1 className="text-4xl font-bold mb-6">
             Streamline Your School Management
           </h1>
@@ -129,7 +165,7 @@ export default function AuthPage() {
           
           <div className="grid grid-cols-2 gap-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
                 <Users className="w-5 h-5" />
               </div>
               <div>
@@ -139,7 +175,7 @@ export default function AuthPage() {
             </div>
             
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
@@ -149,7 +185,7 @@ export default function AuthPage() {
             </div>
             
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
                 <TrendingUp className="w-5 h-5" />
               </div>
               <div>
@@ -159,7 +195,7 @@ export default function AuthPage() {
             </div>
             
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
                 <GraduationCap className="w-5 h-5" />
               </div>
               <div>
@@ -169,7 +205,7 @@ export default function AuthPage() {
             </div>
           </div>
 
-          <div className="mt-12 p-4 bg-primary-foreground/10 rounded-lg">
+          <div className="mt-12 p-4 bg-gray-50 rounded-lg">
             <p className="text-sm opacity-90 mb-2">
               <strong>Note:</strong> Student registration is managed by administrators only.
             </p>

@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
-import { Sidebar } from "@/components/layout/sidebar";
+import Layout from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,6 @@ import { useState } from "react";
 
 export default function Analytics() {
   const { user } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState("monthly");
 
   const analyticsData = {
@@ -54,16 +53,12 @@ export default function Analytics() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
-      <Sidebar isCollapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Analytics Dashboard</h1>
-              <p className="text-sm text-muted-foreground">School performance insights and statistics</p>
-            </div>
+    <Layout title="Analytics Dashboard" subtitle="School performance insights and statistics">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Analytics Dashboard</h1>
+          <p className="text-sm text-muted-foreground">School performance insights and statistics</p>
+        </div>
             <div className="flex space-x-3">
               <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
                 <SelectTrigger className="w-[150px]" data-testid="select-period">
@@ -268,8 +263,6 @@ export default function Analytics() {
               </Card>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+    </Layout>
   );
 }

@@ -395,7 +395,7 @@ export default function Fees() {
   const overdueCount = payments.filter(payment => payment.status === "overdue").length;
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex min-h-screen">
       {/* Mobile sidebar overlay */}
       {isMobileSidebarOpen && (
         <div 
@@ -413,7 +413,7 @@ export default function Fees() {
       </div>
 
       {/* Main content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col">
         <Header 
           title="Fees Management" 
           subtitle="Track and manage student fee payments"

@@ -1,0 +1,18 @@
+{
+  "verizon": {
+    "email": "@vtext.com",
+    "subject": "SMS"
+  },
+  "att": {
+    "email": "@txt.att.net",
+    "subject": "SMS"
+  },
+  "tmobile": {
+    "email": "@tmomail.net",
+    "subject": "SMS"
+  },
+  "sprint": {
+    "email": "@messaging.sprintpcs.com",
+    "subject": "SMS"
+  }
+}

@@ -19,33 +19,39 @@ import {
   Bus, 
   FileBarChart, 
   Download,
+  Upload,
   LogOut,
   Settings
 } from "lucide-react";
 
 const navigation = {
   main: [
-    { name: "Dashboard", href: "/", icon: BarChart3, roles: ["admin", "teacher", "student", "guardian"] },
+    { name: "Dashboard", href: "/", icon: BarChart3, roles: ["admin", "teacher", "student", "non-teaching"] },
   ],
   management: [
     { name: "Students", href: "/students", icon: Users, roles: ["admin", "teacher"] },
-    { name: "Teachers", href: "/teachers", icon: Presentation, roles: ["admin"] },
-    { name: "Guardians", href: "/guardians", icon: UserCheck, roles: ["admin"] },
+    { name: "Teaching Staff", href: "/teachers", icon: Presentation, roles: ["admin"] },
+    { name: "Non-Teaching Staff", href: "/non-teaching-staff", icon: UserCheck, roles: ["admin"] },
   ],
   academic: [
     { name: "Courses", href: "/courses", icon: BookOpen, roles: ["admin", "teacher"] },
-    { name: "Schedule", href: "/schedule", icon: Calendar, roles: ["admin", "teacher", "student"] },
+    { name: "My Courses", href: "/courses", icon: BookOpen, roles: ["student"] },
+    { name: "Schedule", href: "/schedule", icon: Calendar, roles: ["admin", "teacher"] },
+    { name: "My Timetable", href: "/student/timetable", icon: Calendar, roles: ["student"] },
     { name: "Attendance", href: "/attendance", icon: ClipboardCheck, roles: ["admin", "teacher"] },
+    { name: "My Attendance", href: "/student/attendance", icon: ClipboardCheck, roles: ["student"] },
     { name: "Assessments", href: "/assessments", icon: FileText, roles: ["admin", "teacher"] },
+    { name: "My Assessments", href: "/student/assessments", icon: FileText, roles: ["student"] },
   ],
   operations: [
     { name: "Admissions", href: "/admissions", icon: UserPlus, roles: ["admin"] },
-    { name: "Fees", href: "/fees", icon: DollarSign, roles: ["admin"] },
+    // Removed Fees from sidebar
     { name: "Virtual Classes", href: "/virtual-classes", icon: Video, roles: ["admin", "teacher", "student"] },
     { name: "Transport", href: "/transport", icon: Bus, roles: ["admin"] },
   ],
   reports: [
     { name: "Analytics", href: "/analytics", icon: FileBarChart, roles: ["admin", "teacher"] },
+    { name: "Attendance Reports", href: "/attendance/reports", icon: FileText, roles: ["admin", "teacher"] },
     { name: "Export Data", href: "/export", icon: Download, roles: ["admin"] },
   ],
 };
@@ -53,16 +59,19 @@ const navigation = {
 interface SidebarProps {
   isCollapsed?: boolean;
   onToggle?: () => void;
+  onMobileNavigate?: () => void;
 }
 
-export function Sidebar({ isCollapsed = false }: SidebarProps) {
+export function Sidebar({ isCollapsed = false, onMobileNavigate }: SidebarProps) {
   const { user, logoutMutation } = useAuth();
   const [location] = useLocation();
 
   if (!user) return null;
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  const getInitials = (firstName?: string, lastName?: string) => {
+    const first = firstName?.charAt(0) || '';
+    const last = lastName?.charAt(0) || '';
+    return `${first}${last}`.toUpperCase() || 'U';
   };
 
   const isActive = (href: string) => {
@@ -77,13 +86,20 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
     logoutMutation.mutate();
   };
 
+  const handleNavClick = () => {
+    // Close mobile sidebar on navigation (only on mobile)
+    if (onMobileNavigate && window.innerWidth < 1024) {
+      onMobileNavigate();
+    }
+  };
+
   return (
     <div className={cn(
-      "bg-sidebar border-r border-sidebar-border flex flex-col h-full transition-all duration-300",
-      isCollapsed ? "w-16" : "w-64"
+      "bg-sidebar border-r border-sidebar-border flex flex-col h-full transition-all duration-300 w-64 lg:w-64 relative",
+      isCollapsed && "lg:w-16"
     )}>
       {/* Logo and Brand */}
-      <div className="p-6 border-b border-sidebar-border">
+      <div className="p-4 lg:p-6 border-b border-sidebar-border flex-shrink-0">
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
             <GraduationCap className="w-5 h-5 text-primary-foreground" />
@@ -98,7 +114,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
       </div>
 
       {/* User Profile Section */}
-      <div className="p-4 border-b border-sidebar-border">
+      <div className="p-3 lg:p-4 border-b border-sidebar-border flex-shrink-0">
         <div className="flex items-center space-x-3">
           <Avatar className="w-10 h-10">
             <AvatarFallback className="bg-accent text-accent-foreground text-sm">
@@ -123,8 +139,8 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
         </div>
       </div>
 
-      {/* Navigation Menu */}
-      <nav className="flex-1 overflow-y-auto p-4 space-y-2">
+      {/* Navigation Menu - Scrollable */}
+      <nav className="flex-1 overflow-y-auto p-3 lg:p-4 space-y-2 min-h-0">
         {/* Main Navigation */}
         <div className="space-y-1">
           {navigation.main.filter(item => hasAccess(item.roles)).map((item) => (
@@ -136,6 +152,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
                   isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
                   isCollapsed && "px-2"
                 )}
+                onClick={handleNavClick}
                 data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
@@ -163,6 +180,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
                       isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
                       isCollapsed && "px-2"
                     )}
+                    onClick={handleNavClick}
                     data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
@@ -192,6 +210,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
                       isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
                       isCollapsed && "px-2"
                     )}
+                    onClick={handleNavClick}
                     data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
@@ -221,6 +240,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
                       isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
                       isCollapsed && "px-2"
                     )}
+                    onClick={handleNavClick}
                     data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
@@ -250,6 +270,7 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
                       isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
                       isCollapsed && "px-2"
                     )}
+                    onClick={handleNavClick}
                     data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
@@ -260,24 +281,24 @@ export function Sidebar({ isCollapsed = false }: SidebarProps) {
             </div>
           </div>
         )}
-      </nav>
 
-      {/* Logout */}
-      <div className="p-4 border-t border-sidebar-border">
-        <Button
-          variant="ghost"
-          onClick={handleLogout}
-          disabled={logoutMutation.isPending}
-          className={cn(
-            "w-full justify-start h-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-            isCollapsed && "px-2"
-          )}
-          data-testid="button-logout"
-        >
-          <LogOut className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
-          {!isCollapsed && <span>{logoutMutation.isPending ? "Logging out..." : "Logout"}</span>}
-        </Button>
-      </div>
+        {/* Logout - Inside navigation, after reports */}
+        <div className="mt-8 pt-4 border-t border-sidebar-border/50">
+          <Button
+            variant="ghost"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            className={cn(
+              "w-full justify-start h-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              isCollapsed && "px-2"
+            )}
+            data-testid="button-logout"
+          >
+            <LogOut className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
+            {!isCollapsed && <span>{logoutMutation.isPending ? "Logging out..." : "Logout"}</span>}
+          </Button>
+        </div>
+      </nav>
     </div>
   );
 }
